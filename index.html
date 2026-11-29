@@ -223,7 +223,8 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
         <div class="f" id="f-age"><label for="age">שכבה</label><select id="age"><option value="">בחירה</option><option>ז׳</option><option>ח׳</option><option>ט׳</option><option>י׳</option></select><div class="err">בחרו שכבה</div></div>
       </div>
       <div class="f" id="f-parent"><label for="parent">טלפון של הורה <small>(לא חובה)</small></label><input id="parent" type="tel" inputmode="tel" placeholder="05X-XXXXXXX" dir="ltr"><div class="err">מספר נייד לא תקין</div></div>
-      <div class="f"><label for="school">בית ספר <small>(לא חובה)</small></label><input id="school" autocomplete="off" placeholder="באיזה בית ספר את/ה לומד/ת?"></div>
+      <div class="f" id="f-schoolSel"><label for="schoolSel">בית ספר</label><select id="schoolSel"><option value="">בחירה</option><option>בסמת</option><option>ליאו בק</option><option>רמת הנשיא</option><option>אליאנס</option><option>רעות</option><option value="__other">אחר</option></select><div class="err">בחרו בית ספר</div></div>
+      <div class="f" id="f-schoolOther" hidden><label for="schoolOther">שם בית הספר</label><input id="schoolOther" autocomplete="off" placeholder="כתבו את שם בית הספר"><div class="err">כתבו את שם בית הספר</div></div>
       <button class="btn go" type="submit">אני בפנים!</button>
       <p id="err" role="alert" style="color:#ffb0d8;text-align:center;margin:10px 0 0"></p>
       <p class="privacy">הפרטים משמשים לתיאום ההגעה לאירוע ולעדכונים מחב״ד לנוער חיפה. לבקשת מחיקת הפרטים: 058-4207543.</p>
@@ -361,15 +362,17 @@ ACT.forEach(t => addEventListener(t, firstTap, true));
 // ===== form =====
 const okPhone = v => /^0?5\d{8}$/.test(v.replace(/[\s-]/g, ""));
 function check(id, ok) { $("f-" + id).classList.toggle("bad", !ok); return ok; }
-try { const d = JSON.parse(localStorage.getItem("teenreg") || "{}"); for (const k of ["name","last","phone","age","parent","school"]) if (d[k]) $(k).value = d[k]; } catch (e) {}
+try { const d = JSON.parse(localStorage.getItem("teenreg") || "{}"); for (const k of ["name","last","phone","age","parent"]) if (d[k]) $(k).value = d[k]; } catch (e) {}
+$("schoolSel").addEventListener("change", () => { const o = $("schoolSel").value === "__other"; $("f-schoolOther").hidden = !o; if (o) $("schoolOther").focus(); });
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   const v = k => $(k).value.trim();
-  const ok = [check("name", v("name").length > 0), check("last", v("last").length > 0), check("phone", okPhone(v("phone"))), check("age", !!v("age")), check("parent", !v("parent") || okPhone(v("parent")))].every(Boolean);
+  const schoolVal = () => $("schoolSel").value === "__other" ? $("schoolOther").value.trim() : $("schoolSel").value;
+  const ok = [check("schoolSel", !!$("schoolSel").value), check("schoolOther", $("schoolSel").value !== "__other" || $("schoolOther").value.trim().length > 1), check("name", v("name").length > 0), check("last", v("last").length > 0), check("phone", okPhone(v("phone"))), check("age", !!v("age")), check("parent", !v("parent") || okPhone(v("parent")))].every(Boolean);
   if (!ok) { document.querySelector(".f.bad input, .f.bad select")?.focus(); return; }
-  try { localStorage.setItem("teenreg", JSON.stringify({name: v("name"), last: v("last"), school: v("school"), phone: v("phone"), age: v("age"), parent: v("parent")})); } catch (e) {}
+  try { localStorage.setItem("teenreg", JSON.stringify({name: v("name"), last: v("last"), school: schoolVal(), phone: v("phone"), age: v("age"), parent: v("parent")})); } catch (e) {}
   const btn = document.querySelector(".go"); btn.disabled = true; btn.textContent = "שולח…";
-  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: v("school"), note: ""};
+  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: schoolVal(), note: ""};
   fetch(EV.sheetUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(data)})
     .then(r => r.json()).then(r => { if (!r.ok) throw 0;
       $("sum").textContent = [`שם: ${data.name} ${data.last}`, `טלפון: ${data.phone}`, `שכבה: ${data.age}`, data.school ? `בית ספר: ${data.school}` : ""].filter(Boolean).join("\n");
@@ -379,7 +382,7 @@ $("form").addEventListener("submit", e => {
     }).catch(() => { $("err").textContent = `משהו השתבש בשליחה. נסו שוב, או כתבו ל${EV.contactName} ${EV.contactPhone}`; })
     .finally(() => { btn.disabled = false; btn.textContent = "אני בפנים!"; });
 });
-$("edit").onclick = () => { $("form").reset(); $("err").textContent = ""; $("done").classList.remove("show"); $("form").style.display = ""; };
+$("edit").onclick = () => { $("form").reset(); $("f-schoolOther").hidden = true; $("err").textContent = ""; $("done").classList.remove("show"); $("form").style.display = ""; };
 }
 </script>
 </body>
