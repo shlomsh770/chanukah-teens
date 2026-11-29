@@ -176,6 +176,14 @@ footer a{color:var(--cyan)}
 footer .a11y{max-width:520px;margin:12px auto 0;text-align:start}
 footer summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
 footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
+
+.live{margin:22px 0 0;text-align:center}
+.hot{margin:0 0 12px;font-weight:700;font-size:17px;color:#fff}
+.hot b{color:var(--gold);font-size:20px}
+.bar{height:16px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid var(--cyan);box-shadow:0 0 10px rgba(63,243,255,.4);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width 1.4s ease-out}
+.barTxt{margin:8px 0 0;font-weight:700;color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
 </head>
 <body>
@@ -195,6 +203,11 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
     <div class="p" id="place"></div>
     <div class="count" id="count"></div>
     <div class="cdl" id="cdl"></div>
+    <div class="live" id="live" hidden>
+      <p class="hot" id="hot"></p>
+      <div class="bar" role="progressbar" aria-label="מקומות שנתפסו" aria-valuemin="0" aria-valuemax="100" id="bar"><span id="barFill"></span></div>
+      <p class="barTxt" id="barTxt"></p>
+    </div>
     <div class="ctaRow">
       <span class="logos"><img class="logo hf" src="haifa.jpg" alt="עיריית חיפה – מינהל חינוך, תרבות וספורט"><img class="logo" src="cteen.jpg" alt="חב״ד לנוער חיפה" onerror="this.style.display='none'"></span>
       <a class="btn" href="#reg">מחכים לכם! להרשמה</a>
@@ -358,6 +371,18 @@ let userMuted = false;
 const ACT = ["click","touchend","pointerup","keydown"];
 const firstTap = e => { if (e.target.closest && (e.target.closest("#snd") || e.target.closest("#reg"))) return; ACT.forEach(t => removeEventListener(t, firstTap, true)); if (!playing && !userMuted) startMusic(); };
 ACT.forEach(t => addEventListener(t, firstTap, true));
+
+// ===== live stats: registrations in the last 24h + % of goal filled (no raw totals shown) =====
+const GOAL = 100;
+fetch(EV.sheetUrl).then(r => r.json()).then(s => {
+  if (!s || !s.ok) return;
+  const pct = Math.min(100, Math.round(s.total / GOAL * 100));
+  if (s.last24 >= 3) $("hot").innerHTML = `🔥 <b>${Number(s.last24)}</b> נערים נרשמו ב־24 השעות האחרונות`; else $("hot").hidden = true;
+  $("barTxt").textContent = pct >= 90 ? `${pct}% מהמקומות כבר נתפסו – מקומות אחרונים!` : `${pct}% מהמקומות כבר נתפסו`;
+  $("bar").setAttribute("aria-valuenow", pct);
+  $("live").hidden = false;
+  setTimeout(() => { $("barFill").style.width = pct + "%"; }, 80);
+}).catch(() => {});
 
 // ===== form =====
 const okPhone = v => /^0?5\d{8}$/.test(v.replace(/[\s-]/g, ""));
