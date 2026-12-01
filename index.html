@@ -168,6 +168,12 @@ footer a{color:var(--cyan)}
 .act{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 10px;text-decoration:none;font-weight:700;color:#eaffff;border:2px solid var(--cyan);box-shadow:0 0 10px rgba(63,243,255,.4);background:rgba(0,10,60,.45)}
 .act svg{width:22px;height:22px;flex:none}
 .share2{margin:14px auto 0;max-width:320px;border-color:#25d366;box-shadow:0 0 12px rgba(37,211,102,.5)}
+.food{position:relative;z-index:2;margin:22px 0 0;padding:16px 12px 14px;border:3px solid var(--pink,#ff3fd5);box-shadow:0 0 18px rgba(255,63,213,.45);background:rgba(3,10,70,.6);text-align:center}
+.food h2{margin:0;font-weight:900;font-size:26px;color:#ffc843;text-shadow:0 0 10px rgba(255,200,67,.5)}
+.food p{margin:4px 0 14px;color:#d6e4ff;font-size:17px}
+.food ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.food img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #ffc843;box-shadow:0 0 12px rgba(255,200,67,.45);display:block}
+.food span{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:#ffc843;color:#081a4a;font-weight:800;font-size:14px;line-height:1.25;max-width:100%;box-sizing:border-box}
 .spk{position:relative;z-index:2;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;margin:34px 0 0;padding:14px;border:3px solid var(--cyan);box-shadow:0 0 18px rgba(63,243,255,.45);background:rgba(3,10,70,.6)}
 .spk img{width:110px;height:146px;object-fit:cover;display:block}
 .spk h2{margin:0;font-weight:900;font-size:26px;color:#fff}
@@ -223,6 +229,16 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
   <section class="spk" aria-labelledby="spkT">
     <img src="segev.jpg" alt="שגב כלפון">
     <div><h2 id="spkT">שגב כלפון</h2><span class="tag">שהיה שבוי בעזה</span><p>בהרצאה מרגשת: מחושך לאור</p></div>
+  </section>
+
+  <section class="food" aria-labelledby="foodT">
+    <h2 id="foodT">כל הפינוקים – עלינו!</h2>
+    <p>דוכני מזון חופשיים לאורך האירוע</p>
+    <ul>
+      <li><img src="food-waffle.jpg" alt="" loading="lazy"><span>וופל בלגי</span></li>
+      <li><img src="food-icecream.jpg" alt="" loading="lazy"><span>גלידה אמריקאית</span></li>
+      <li><img src="food-schnitzel.jpg" alt="" loading="lazy"><span>שניצל חלה</span></li>
+    </ul>
   </section>
 
   <section class="card" id="reg" aria-labelledby="regT">
