@@ -191,6 +191,7 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
 .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mag),var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width 1.4s ease-out}
 .barTxt{margin:8px 0 0;font-weight:700;color:var(--cyan)}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -256,7 +257,7 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
       <div class="f" id="f-parent"><label for="parent">טלפון של הורה <small>(לא חובה)</small></label><input id="parent" type="tel" inputmode="tel" placeholder="05X-XXXXXXX" dir="ltr"><div class="err">מספר נייד לא תקין</div></div>
       <div class="f" id="f-schoolSel"><label for="schoolSel">בית ספר</label><select id="schoolSel"><option value="">בחירה</option><option>בסמת</option><option>ליאו בק</option><option>רמת הנשיא</option><option>אליאנס</option><option>רעות</option><option>ריאלי</option><option value="__other">אחר</option></select><div class="err">בחרו בית ספר</div></div>
       <div class="f" id="f-schoolOther" hidden><label for="schoolOther">שם בית הספר</label><input id="schoolOther" autocomplete="off" placeholder="כתבו את שם בית הספר"><div class="err">כתבו את שם בית הספר</div></div>
-      <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;top:0;right:0;width:1px;height:1px;opacity:0;pointer-events:none">
       <div class="f" id="f-consent"><label class="cns" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" id="consent" style="width:20px;height:20px;flex:none;margin-top:2px"><span>אני מאשר/ת שימוש בפרטים לצורך ההרשמה, הכרטיס והודעות וואטסאפ בנוגע לאירוע. מתחת לגיל 18 – באישור ההורים. הפרטים לא יועברו לאחרים.</span></label><div class="err">יש לאשר כדי להירשם</div></div>
       <button class="btn go" type="submit">אני בפנים!</button>
       <p id="err" role="alert" style="color:#ffb0d8;text-align:center;margin:10px 0 0"></p>
