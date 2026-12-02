@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>הכרטיס שלך – חנוכה עם חב״ד לנוער</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--cyan:#3ff3ff;--mag:#ff3fd8;--bg:#04083a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#14126b,var(--bg) 70%);color:#fff;font-family:Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px;text-align:center}
+.sub{opacity:.8;margin:0 0 18px;text-align:center}
+.tk{width:100%;max-width:340px;border-radius:22px;padding:2px;background:linear-gradient(135deg,var(--cyan),var(--mag));margin-bottom:18px;box-shadow:0 0 28px #3ff3ff44}
+.in{background:#0a0f55;border-radius:20px;padding:22px 18px;text-align:center}
+.org{font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:4px}
+.lbl{font-size:13px;color:var(--mag);font-weight:600;margin-bottom:10px}
+.nm{font-size:26px;font-weight:800;margin:0 0 4px}
+.ev{font-size:14px;opacity:.85;line-height:1.6;margin-bottom:14px}
+.qr{background:#fff;border-radius:14px;padding:12px;display:inline-block}
+.qr svg,.qr img{display:block;width:210px;height:210px}
+.code{font-size:26px;letter-spacing:6px;font-weight:800;color:var(--cyan);margin-top:12px;direction:ltr}
+.hint{font-size:13px;opacity:.75;margin-top:8px}
+form[hidden]{display:none}
+form{display:flex;gap:8px;width:100%;max-width:340px}
+input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--cyan);background:#0a0f55;color:#fff;font:inherit;direction:ltr;text-align:center}
+button{padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--mag));color:#04083a;font:inherit;font-weight:800}
+.msg{margin-top:14px;color:#ffd1f5;text-align:center}
+.fine{font-size:12px;opacity:.6;margin-top:22px;text-align:center;max-width:320px}
+</style>
+</head>
+<body>
+<h1>הכרטיס שלך ✦</h1>
+<p class="sub">חנוכה עם חב״ד לנוער</p>
+<div id="list"></div>
+<form id="f" hidden><input id="ph" type="tel" inputmode="tel" placeholder="מספר הטלפון שנרשמת איתו" autocomplete="tel"><button>הצג</button></form>
+<div class="msg" id="msg"></div>
+<p class="fine">כל ברקוד תקף לכניסה אחת. אפשר לחזור לדף הזה בכל זמן דרך הקישור שקיבלת.</p>
+<script src="qr.min.js"></script>
+<script>
+var API="https://script.google.com/macros/s/AKfycbx17Ix9ZboOHjG01eIVjI1frgZ8Yg_r0dLn7_uC_uxtdj5A1HKiJIs2azrBl1SPFuyv/exec";
+var list=document.getElementById("list"),msg=document.getElementById("msg"),f=document.getElementById("f");
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function draw(ts){
+  list.textContent="";
+  ts.forEach(function(t){
+    var tk=el("div","tk"),i=el("div","in");
+    i.appendChild(el("div","org","חב״ד לנוער"));i.appendChild(el("div","nm",t.name));i.appendChild(el("div","lbl","כרטיס כניסה"));
+    var ev=el("div","ev");ev.appendChild(document.createTextNode("חמישי 10.12 · 20:00"));ev.appendChild(document.createElement("br"));ev.appendChild(document.createTextNode("היציע – אצטדיון סמי עופר"));
+    i.appendChild(ev);
+    var q=el("div","qr");var g=qrcode(0,"M");g.addData(t.code);g.make();q.innerHTML=g.createSvgTag({cellSize:6,margin:0,scalable:true});
+    i.appendChild(q);i.appendChild(el("div","code",t.code));
+    i.appendChild(el("div","hint","מציגים את הברקוד בכניסה"));
+    tk.appendChild(i);list.appendChild(tk);
+  });
+}
+function load(q){
+  msg.textContent="";
+  fetch(API+"?a=t&"+q).then(function(r){return r.json()}).then(function(d){
+    if(d.ok&&d.tickets&&d.tickets.length){draw(d.tickets);f.hidden=true}
+    else{f.hidden=false;msg.textContent="לא מצאנו כרטיס. בדוק את המספר או פנה: 058-4207543"}
+  }).catch(function(){f.hidden=false;msg.textContent="אירעה תקלה, נסה שוב"});
+}
+var p=new URLSearchParams(location.search),id=(p.get("id")||"").toUpperCase();
+if(p.get("demo")==="1"){draw([{name:"דניאל",code:"K7M2QX"}])}
+else if(/^[A-HJKMNP-Z2-9]{6}$/.test(id)){try{localStorage.setItem("tkid",id)}catch(e){}load("code="+id)}
+else{var s="";try{s=localStorage.getItem("tkid")||""}catch(e){}
+  if(s)load("code="+s);else f.hidden=false}
+f.onsubmit=function(e){e.preventDefault();var v=document.getElementById("ph").value.replace(/\D/g,"");if(v.length<9){msg.textContent="מספר לא תקין";return}load("phone="+v)};
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>כניסה – צוות</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#04083a;color:#fff;font-family:system-ui,Arial,sans-serif;padding:14px;max-width:520px;margin:auto}
+h1{font-size:18px;margin:0 0 10px}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #3ff3ff;background:#0a0f55;color:#fff}
+button{background:#3ff3ff;color:#04083a;font-weight:700;border:0}
+.row{display:flex;gap:8px;margin:8px 0}.row input{flex:1;min-width:0}
+#cnt{font-size:15px;opacity:.9;margin-bottom:8px}
+video{width:100%;border-radius:12px;background:#000;max-height:46vh;object-fit:cover}
+#res{display:none;border-radius:14px;padding:18px;margin:10px 0;text-align:center}
+#res.in{background:#0c8a3a}#res.dup{background:#c97a00}#res.nf{background:#b3122a}
+#res .big{font-size:28px;font-weight:800}#res .sm{font-size:16px;margin-top:4px}
+.it{display:flex;justify-content:space-between;align-items:center;background:#0a0f55;border-radius:10px;padding:10px;margin:6px 0;gap:8px}
+.it small{opacity:.75;display:block}
+.hid{display:none}
+</style>
+</head>
+<body>
+<h1>כניסה לאירוע</h1>
+<div id="pinBox"><div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="קוד צוות" autocomplete="off"><button id="pinGo">כניסה</button></div><div id="pinErr"></div></div>
+<div id="app" class="hid">
+  <div id="cnt"></div>
+  <video id="v" playsinline muted></video>
+  <canvas id="c" class="hid"></canvas>
+  <div id="res"><div class="big" id="rb"></div><div class="sm" id="rs"></div><button id="undo" class="hid" style="margin-top:10px;background:#fff">בטל כניסה</button></div>
+  <div class="row"><input id="code" placeholder="קוד כרטיס ידני" autocapitalize="characters" maxlength="6" style="direction:ltr"><button id="codeGo">בדוק</button></div>
+  <div class="row"><input id="q" placeholder="חיפוש לפי שם"><button id="qGo">חפש</button></div>
+  <div id="list"></div>
+</div>
+<script src="jsqr.min.js"></script>
+<script>
+var API="https://script.google.com/macros/s/AKfycbx17Ix9ZboOHjG01eIVjI1frgZ8Yg_r0dLn7_uC_uxtdj5A1HKiJIs2azrBl1SPFuyv/exec";
+var $=function(i){return document.getElementById(i)};
+var K="";try{K=sessionStorage.getItem("sk")||""}catch(e){}
+var last="",lastT=0,lastCode="";
+function api(q){return fetch(API+"?k="+encodeURIComponent(K)+"&"+q).then(function(r){return r.json()})}
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?80:[120,80,120]);var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=ok?880:220;o.connect(a.destination);o.start();setTimeout(function(){o.stop()},ok?120:350)}catch(e){}}
+function counts(){fetch(API).then(function(r){return r.json()}).then(function(s){$("cnt").textContent="נכנסו "+s.inside+" מתוך "+s.total+" רשומים"}).catch(function(){})}
+function show(d,code){
+  var r=$("res");r.style.display="block";r.className=d.status;lastCode=code;
+  var who=d.name?d.name+(d.grade?" · "+d.grade:"")+(d.school?" · "+d.school:""):"";
+  if(d.status==="in"){$("rb").textContent="✅ נכנס";$("rs").textContent=who;beep(true);$("undo").className=""}
+  else if(d.status==="dup"){$("rb").textContent="⚠️ כבר נכנס ב־"+d.time;$("rs").textContent=who;beep(false);$("undo").className="hid"}
+  else{$("rb").textContent="❌ כרטיס לא נמצא";$("rs").textContent="";beep(false);$("undo").className="hid"}
+  counts();
+}
+function checkin(code){code=String(code||"").toUpperCase().trim();if(!/^[A-HJKMNP-Z2-9]{6}$/.test(code)){return}
+  api("a=c&code="+code).then(function(d){if(d.err==="key"){login();return}show(d,code)}).catch(function(){$("rb").textContent="שגיאת רשת"})}
+function login(){$("app").className="hid";$("pinBox").className="";try{sessionStorage.removeItem("sk")}catch(e){}}
+function start(){
+  $("pinBox").className="hid";$("app").className="";counts();
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+    var v=$("v");v.srcObject=st;v.play();var c=$("c"),x=c.getContext("2d",{willReadFrequently:true});
+    (function tick(){
+      if(v.readyState===v.HAVE_ENOUGH_DATA){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);
+        var im=x.getImageData(0,0,c.width,c.height),q=jsQR(im.data,im.width,im.height);
+        if(q&&q.data&&(q.data!==last||Date.now()-lastT>4000)){last=q.data;lastT=Date.now();checkin(q.data)}}
+      requestAnimationFrame(tick)})();
+  }).catch(function(){$("v").className="hid"});
+}
+$("pinGo").onclick=function(){K=$("pin").value.trim();
+  api("a=s&q=__").then(function(d){if(d.ok){try{sessionStorage.setItem("sk",K)}catch(e){}$("pin").value="";start()}else{$("pinErr").textContent="קוד שגוי";K=""}}).catch(function(){$("pinErr").textContent="שגיאת רשת"})};
+$("codeGo").onclick=function(){checkin($("code").value);$("code").value=""};
+$("undo").onclick=function(){api("a=u&code="+lastCode).then(function(){$("res").style.display="none";counts()})};
+$("qGo").onclick=function(){var q=$("q").value.trim();if(q.length<2)return;
+  api("a=s&q="+encodeURIComponent(q)).then(function(d){var L=$("list");L.textContent="";(d.list||[]).forEach(function(p){
+    var it=el("div",null,"it"),t=el("div",p.name);t.appendChild(el("small",(p.grade||"")+" · "+(p.school||"")+(p.inTime?" · נכנס "+p.inTime:"")));
+    var b=el("button",p.inTime?"נכנס":"הכנס");if(p.inTime)b.disabled=true;b.onclick=function(){checkin(p.code);L.textContent=""};
+    it.appendChild(t);it.appendChild(b);L.appendChild(it)});if(!(d.list||[]).length)L.textContent="לא נמצא"})};
+if(K){api("a=s&q=__").then(function(d){if(d.ok)start()}).catch(function(){})}
+</script>
+</body>
+</html>

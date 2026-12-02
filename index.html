@@ -256,14 +256,17 @@ footer .a11y p{font-size:13px;line-height:1.6;margin:6px 0}
       <div class="f" id="f-parent"><label for="parent">טלפון של הורה <small>(לא חובה)</small></label><input id="parent" type="tel" inputmode="tel" placeholder="05X-XXXXXXX" dir="ltr"><div class="err">מספר נייד לא תקין</div></div>
       <div class="f" id="f-schoolSel"><label for="schoolSel">בית ספר</label><select id="schoolSel"><option value="">בחירה</option><option>בסמת</option><option>ליאו בק</option><option>רמת הנשיא</option><option>אליאנס</option><option>רעות</option><option>ריאלי</option><option value="__other">אחר</option></select><div class="err">בחרו בית ספר</div></div>
       <div class="f" id="f-schoolOther" hidden><label for="schoolOther">שם בית הספר</label><input id="schoolOther" autocomplete="off" placeholder="כתבו את שם בית הספר"><div class="err">כתבו את שם בית הספר</div></div>
+      <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="f" id="f-consent"><label class="cns" style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5"><input type="checkbox" id="consent" style="width:20px;height:20px;flex:none;margin-top:2px"><span>אני מאשר/ת שימוש בפרטים לצורך ההרשמה, הכרטיס והודעות וואטסאפ בנוגע לאירוע. מתחת לגיל 18 – באישור ההורים. הפרטים לא יועברו לאחרים.</span></label><div class="err">יש לאשר כדי להירשם</div></div>
       <button class="btn go" type="submit">אני בפנים!</button>
       <p id="err" role="alert" style="color:#ffb0d8;text-align:center;margin:10px 0 0"></p>
-      <p class="privacy">הפרטים משמשים לתיאום ההגעה לאירוע ולעדכונים מחב״ד לנוער חיפה. לבקשת מחיקת הפרטים: 058-4207543.</p>
+      <p class="privacy">לבקשת מחיקת הפרטים: 058-4207543.</p>
     </form>
     <div id="done" aria-live="polite">
       <h2>נרשמת! ✦</h2>
       <p>ההרשמה נקלטה אצלנו. נתראה ב־10.12 בשעה 20:00!</p>
       <div class="sum" id="sum"></div>
+      <a class="act" id="tkLink" style="display:none;margin:10px 0">🎟️ לכרטיס הכניסה שלך</a>
       <a class="act share2" id="share2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg>מזמינים חברים בוואטסאפ</a>
       <button class="link" type="button" id="edit">רישום של מישהו נוסף</button>
     </div>
@@ -411,14 +414,15 @@ $("form").addEventListener("submit", e => {
   e.preventDefault();
   const v = k => $(k).value.trim();
   const schoolVal = () => $("schoolSel").value === "__other" ? $("schoolOther").value.trim() : $("schoolSel").value;
-  const ok = [check("schoolSel", !!$("schoolSel").value), check("schoolOther", $("schoolSel").value !== "__other" || $("schoolOther").value.trim().length > 1), check("name", v("name").length > 0), check("last", v("last").length > 0), check("phone", okPhone(v("phone"))), check("age", !!v("age")), check("parent", !v("parent") || okPhone(v("parent")))].every(Boolean);
+  const ok = [check("schoolSel", !!$("schoolSel").value), check("schoolOther", $("schoolSel").value !== "__other" || $("schoolOther").value.trim().length > 1), check("name", v("name").length > 0), check("last", v("last").length > 0), check("phone", okPhone(v("phone"))), check("age", !!v("age")), check("parent", !v("parent") || okPhone(v("parent"))), check("consent", $("consent").checked)].every(Boolean);
   if (!ok) { document.querySelector(".f.bad input, .f.bad select")?.focus(); return; }
   try { localStorage.setItem("teenreg", JSON.stringify({name: v("name"), last: v("last"), school: schoolVal(), phone: v("phone"), age: v("age"), parent: v("parent")})); } catch (e) {}
   const btn = document.querySelector(".go"); btn.disabled = true; btn.textContent = "שולח…";
-  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: schoolVal(), note: ""};
+  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: schoolVal(), note: "", consent: $("consent").checked, website: $("website").value};
   fetch(EV.sheetUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(data)})
     .then(r => r.json()).then(r => { if (!r.ok) throw 0;
       $("sum").textContent = [`שם: ${data.name} ${data.last}`, `טלפון: ${data.phone}`, `שכבה: ${data.age}`, data.school ? `בית ספר: ${data.school}` : ""].filter(Boolean).join("\n");
+      if (r.code) { $("tkLink").href = "ticket?id=" + r.code; $("tkLink").style.display = ""; }
       $("form").style.display = "none"; $("done").classList.add("show"); $("reg").scrollIntoView({block: "start"});
       P.forEach(s => s.v *= 3); setTimeout(() => P.forEach(s => s.v /= 3), 2500);
       try { localStorage.removeItem("teenreg"); } catch (e) {}
