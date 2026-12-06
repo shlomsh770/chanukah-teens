@@ -400,7 +400,8 @@ fetch(EV.sheetUrl).then(r => r.json()).then(s => {
   if (!s || !s.ok) return;
   const pct = Math.min(100, Math.round(s.total / GOAL * 100));
   if (s.last24 >= 3) $("hot").innerHTML = `🔥 <b>${Number(s.last24)}</b> נערים נרשמו ב־24 השעות האחרונות`; else $("hot").hidden = true;
-  $("barTxt").textContent = pct >= 90 ? `${pct}% מהמקומות כבר נתפסו – מקומות אחרונים!` : `${pct}% מהמקומות כבר נתפסו`;
+  const left = Math.max(0, GOAL - Number(s.total));
+  $("barTxt").textContent = left === 0 ? "כל המקומות נתפסו!" : left === 1 ? "נשאר מקום אחרון!" : left <= 15 ? `מקומות אחרונים – נשארו עוד ${left} מקומות!` : `נשארו עוד ${left} מקומות`;
   $("bar").setAttribute("aria-valuenow", pct);
   $("live").hidden = false;
   setTimeout(() => { $("barFill").style.width = pct + "%"; }, 80);
