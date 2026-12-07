@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>הכרטיס שלך – חנוכה עם חב״ד לנוער</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--cyan:#3ff3ff;--mag:#ff3fd8;--bg:#04083a}
@@ -16,7 +19,7 @@ h1{font-size:22px;margin:0 0 4px;text-align:center}
 .in{background:#0a0f55;border-radius:20px;padding:22px 18px;text-align:center}
 .org{font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:4px}
 .lbl{font-size:13px;color:var(--mag);font-weight:600;margin-bottom:10px}
-.nm{font-size:26px;font-weight:800;margin:0 0 4px}
+.nm{font-size:26px;font-weight:800;margin:0 0 4px;min-height:38px}
 .ev{font-size:14px;opacity:.85;line-height:1.6;margin-bottom:14px}
 .qr{background:#fff;border-radius:14px;padding:12px;display:inline-block}
 .qr svg,.qr img{display:block;width:210px;height:210px}
@@ -26,13 +29,20 @@ form[hidden]{display:none}
 form{display:flex;gap:8px;width:100%;max-width:340px}
 input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--cyan);background:#0a0f55;color:#fff;font:inherit;direction:ltr;text-align:center}
 button{padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--mag));color:#04083a;font:inherit;font-weight:800}
+button:disabled{opacity:.55}
+.sv{width:100%;margin-top:16px}
 .msg{margin-top:14px;color:#ffd1f5;text-align:center}
+.wait{margin:0 0 16px;padding:10px 16px;border-radius:12px;background:#ffffff14;color:#fff;text-align:center;font-weight:600}
+.wait[hidden]{display:none}
+.sp{display:inline-block;width:16px;height:16px;border:3px solid #ffffff44;border-top-color:var(--cyan);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-inline-end:8px}
+@keyframes s{to{transform:rotate(360deg)}}
 .fine{font-size:12px;opacity:.6;margin-top:22px;text-align:center;max-width:320px}
 </style>
 </head>
 <body>
 <h1>הכרטיס שלך ✦</h1>
 <p class="sub">חנוכה עם חב״ד לנוער</p>
+<div class="wait" id="wait" hidden></div>
 <div id="list"></div>
 <form id="f" hidden><input id="ph" type="tel" inputmode="tel" placeholder="מספר הטלפון שנרשמת איתו" autocomplete="tel"><button>הצג</button></form>
 <div class="msg" id="msg"></div>
@@ -40,34 +50,92 @@ button{padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(
 <script src="qr.min.js"></script>
 <script>
 var API="https://script.google.com/macros/s/AKfycbx17Ix9ZboOHjG01eIVjI1frgZ8Yg_r0dLn7_uC_uxtdj5A1HKiJIs2azrBl1SPFuyv/exec";
-var list=document.getElementById("list"),msg=document.getElementById("msg"),f=document.getElementById("f");
+var list=document.getElementById("list"),msg=document.getElementById("msg"),f=document.getElementById("f"),wait=document.getElementById("wait"),sb=f.querySelector("button");
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function setWait(t){if(!t){wait.hidden=true;return}wait.textContent="";wait.appendChild(el("span","sp"));wait.appendChild(document.createTextNode(t));wait.hidden=false}
+function cacheName(ts){try{ts.forEach(function(t){localStorage.setItem("tkn_"+t.code,t.name)})}catch(e){}}
+
+/* ---------- שמירת הכרטיס כתמונה ---------- */
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function spaced(x,s,cx,y,gap){var ws=[],tot=0,i;for(i=0;i<s.length;i++){var w=x.measureText(s[i]).width;ws.push(w);tot+=w}tot+=gap*(s.length-1);var px=cx-tot/2;x.textAlign="left";for(i=0;i<s.length;i++){x.fillText(s[i],px,y);px+=ws[i]+gap}x.textAlign="center"}
+function renderCanvas(t){
+  var W=720,H=1180,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+  var bg=x.createRadialGradient(W/2,0,0,W/2,0,H*0.9);bg.addColorStop(0,"#14126b");bg.addColorStop(0.7,"#04083a");bg.addColorStop(1,"#04083a");
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  var cx=60,cy=70,cw=W-120,ch=H-140;
+  var gr=x.createLinearGradient(cx,cy,cx+cw,cy+ch);gr.addColorStop(0,"#3ff3ff");gr.addColorStop(1,"#ff3fd8");
+  rr(x,cx,cy,cw,ch,44);x.fillStyle=gr;x.fill();
+  rr(x,cx+4,cy+4,cw-8,ch-8,41);x.fillStyle="#0a0f55";x.fill();
+  var F="Rubik,system-ui,sans-serif",mid=W/2;
+  x.textAlign="center";x.direction="rtl";
+  x.fillStyle="#3ff3ff";x.font="600 30px "+F;x.fillText("חב״ד לנוער",mid,cy+85);
+  var fs=64;x.font="800 "+fs+"px "+F;while(x.measureText(t.name).width>cw-80&&fs>28){fs-=2;x.font="800 "+fs+"px "+F}
+  x.fillStyle="#fff";x.fillText(t.name,mid,cy+175);
+  x.fillStyle="#ff3fd8";x.font="600 30px "+F;x.fillText("כרטיס כניסה",mid,cy+235);
+  x.fillStyle="#d9dcff";x.font="400 32px "+F;x.fillText("חמישי 10.12 · 20:00",mid,cy+305);x.fillText("היציע – אצטדיון סמי עופר",mid,cy+352);
+  var g=qrcode(0,"M");g.addData(t.code);g.make();
+  var n=g.getModuleCount(),box=420,cell=Math.floor(320/n),qs=cell*n,bx=mid-box/2,by=cy+400;x.imageSmoothingEnabled=false;
+  rr(x,bx,by,box,box,28);x.fillStyle="#fff";x.fill();
+  var ox=Math.round(mid-qs/2),oy=Math.round(by+(box-qs)/2);x.fillStyle="#000";
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(g.isDark(i,j))x.fillRect(ox+j*cell,oy+i*cell,cell,cell);
+  x.direction="ltr";x.fillStyle="#3ff3ff";x.font="800 52px "+F;spaced(x,t.code,mid,by+box+85,14);
+  x.direction="rtl";x.fillStyle="#b9bdf0";x.font="400 28px "+F;x.fillText("מציגים את הברקוד בכניסה",mid,by+box+150);
+  return c;
+}
+function prepImage(t,btn){
+  var go=function(){try{renderCanvas(t).toBlob(function(b){if(b){btn._b=b;btn.disabled=false;btn.textContent="📥 שמירת הכרטיס כתמונה"}else btn.hidden=true},"image/png")}catch(e){btn.hidden=true}};
+  if(document.fonts&&document.fonts.load){var s="שלום ABC123";Promise.all([document.fonts.load("800 40px Rubik",s),document.fonts.load("600 30px Rubik",s),document.fonts.load("400 30px Rubik",s)]).then(go,go)}else go();
+}
+function saveImage(t,btn){
+  var b=btn._b;if(!b)return;var fn="ticket-"+t.code+".png",file=null;
+  try{file=new File([b],fn,{type:"image/png"})}catch(e){}
+  if(IOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(function(){});return}
+  var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
+}
+
+/* ---------- ציור הכרטיס ---------- */
 function draw(ts){
   list.textContent="";
   ts.forEach(function(t){
     var tk=el("div","tk"),i=el("div","in");
-    i.appendChild(el("div","org","חב״ד לנוער"));i.appendChild(el("div","nm",t.name));i.appendChild(el("div","lbl","כרטיס כניסה"));
+    i.appendChild(el("div","org","חב״ד לנוער"));i.appendChild(el("div","nm",t.name||"…"));i.appendChild(el("div","lbl","כרטיס כניסה"));
     var ev=el("div","ev");ev.appendChild(document.createTextNode("חמישי 10.12 · 20:00"));ev.appendChild(document.createElement("br"));ev.appendChild(document.createTextNode("היציע – אצטדיון סמי עופר"));
     i.appendChild(ev);
     var q=el("div","qr");var g=qrcode(0,"M");g.addData(t.code);g.make();q.innerHTML=g.createSvgTag({cellSize:6,margin:0,scalable:true});
     i.appendChild(q);i.appendChild(el("div","code",t.code));
     i.appendChild(el("div","hint","מציגים את הברקוד בכניסה"));
+    if(t.name){var btn=el("button","sv","מכין תמונה…");btn.type="button";btn.disabled=true;btn.onclick=function(){saveImage(t,btn)};i.appendChild(btn);prepImage(t,btn)}
     tk.appendChild(i);list.appendChild(tk);
   });
 }
-function load(q){
+
+/* ---------- טעינה ---------- */
+function load(q,shown){
   msg.textContent="";
   fetch(API+"?a=t&"+q).then(function(r){return r.json()}).then(function(d){
-    if(d.ok&&d.tickets&&d.tickets.length){draw(d.tickets);f.hidden=true}
-    else{f.hidden=false;msg.textContent="לא מצאנו כרטיס. בדוק את המספר או פנה: 058-4207543"}
-  }).catch(function(){f.hidden=false;msg.textContent="אירעה תקלה, נסה שוב"});
+    setWait(false);sb.disabled=false;
+    if(d.ok&&d.tickets&&d.tickets.length){cacheName(d.tickets);draw(d.tickets);f.hidden=true}
+    else{list.textContent="";f.hidden=false;msg.textContent="לא מצאנו כרטיס. בדוק את המספר או פנה: 058-4207543"}
+  }).catch(function(){
+    setWait(false);sb.disabled=false;
+    if(shown){msg.textContent="לא הצלחנו לטעון את שם הנרשם. הברקוד מוצג, ואפשר לרענן את הדף."}
+    else{f.hidden=false;msg.textContent="אירעה תקלה, נסה שוב"}
+  });
+}
+function start(id){
+  var nm="";try{nm=localStorage.getItem("tkn_"+id)||""}catch(e){}
+  draw([{name:nm,code:id}]);
+  setWait(nm?"מעדכן את הכרטיס…":"נא להמתין, הכרטיס נטען…");
+  load("code="+id,true);
 }
 var p=new URLSearchParams(location.search),id=(p.get("id")||"").toUpperCase();
 if(p.get("demo")==="1"){draw([{name:"דניאל",code:"K7M2QX"}])}
-else if(/^[A-HJKMNP-Z2-9]{6}$/.test(id)){try{localStorage.setItem("tkid",id)}catch(e){}load("code="+id)}
+else if(/^[A-HJKMNP-Z2-9]{6}$/.test(id)){try{localStorage.setItem("tkid",id)}catch(e){}start(id)}
 else{var s="";try{s=localStorage.getItem("tkid")||""}catch(e){}
-  if(s)load("code="+s);else f.hidden=false}
-f.onsubmit=function(e){e.preventDefault();var v=document.getElementById("ph").value.replace(/\D/g,"");if(v.length<9){msg.textContent="מספר לא תקין";return}load("phone="+v)};
+  if(/^[A-HJKMNP-Z2-9]{6}$/.test(s))start(s);else f.hidden=false}
+f.onsubmit=function(e){e.preventDefault();var v=document.getElementById("ph").value.replace(/\D/g,"");if(v.length<9){msg.textContent="מספר לא תקין";return}sb.disabled=true;setWait("נא להמתין, הכרטיס נטען…");load("phone="+v,false)};
 </script>
 </body>
 </html>
