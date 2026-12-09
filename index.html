@@ -395,7 +395,7 @@ const firstTap = e => { if (e.target.closest && (e.target.closest("#snd") || e.t
 ACT.forEach(t => addEventListener(t, firstTap, true));
 
 // ===== live stats: registrations in the last 24h + % of goal filled (no raw totals shown) =====
-const GOAL = 100;
+const GOAL = 106;
 fetch(EV.sheetUrl).then(r => r.json()).then(s => {
   if (!s || !s.ok) return;
   const pct = Math.min(100, Math.round(s.total / GOAL * 100));
