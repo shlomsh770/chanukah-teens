@@ -54,12 +54,23 @@ function show(d,code){
 }
 var cntIn=null,cntTot=null,busy={};
 function paintCnt(){$("cnt").textContent="נכנסו "+cntIn+" מתוך "+cntTot+" רשומים"}
+var LIST=null,pend={};
+function hhmm(){try{return new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Jerusalem"})}catch(e){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}}
+function loadList(){api("a=l").then(function(d){if(d&&d.ok&&d.list){var m={};d.list.forEach(function(p){m[p.c]={n:p.n,g:p.g,s:p.s,t:p.t||""}});
+  for(var c in pend){if(m[c]&&!m[c].t)m[c].t=pend[c]}LIST=m}}).catch(function(){})}
+function confirmIn(code,p,n){api("a=c&code="+code).then(function(d){if(d.err==="key"){login();return}delete pend[code];
+  if(d.status==="dup"&&d.time&&d.time!==p.t){p.t=d.time;show({status:"dup",time:d.time,name:p.n,grade:p.g,school:p.s},code)}})
+  .catch(function(){if(n<4){setTimeout(function(){confirmIn(code,p,n+1)},1500*(n+1))}else{delete pend[code];p.t="";$("rb").textContent="⚠️ לא נשמר בשרת – סרוק שוב"}})}
+function localIn(code){var p=LIST[code],i={name:p.n,grade:p.g,school:p.s};
+  if(p.t){i.status="dup";i.time=p.t;show(i,code);return}
+  var t=hhmm();p.t=t;pend[code]=t;i.status="in";i.time=t;show(i,code);confirmIn(code,p,0)}
 function checkin(code){code=String(code||"").toUpperCase().trim();if(!/^[A-HJKMNP-Z2-9]{6}$/.test(code)||busy[code]){return}
+  if(LIST&&LIST[code]){localIn(code);return}
   busy[code]=1;var r=$("res");r.style.display="block";r.className="";$("rb").textContent="⏳ בודק…";$("rs").textContent="";$("undo").className="hid";
   api("a=c&code="+code).then(function(d){delete busy[code];if(d.err==="key"){login();return}show(d,code)}).catch(function(){delete busy[code];$("rb").textContent="שגיאת רשת – סרוק שוב"})}
 function login(){$("app").className="hid";$("pinBox").className="";try{sessionStorage.removeItem("sk")}catch(e){}}
 function start(){
-  $("pinBox").className="hid";$("app").className="";counts();
+  $("pinBox").className="hid";$("app").className="";counts();loadList();if(!window._lt)window._lt=setInterval(loadList,30000);
   navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}}).then(function(st){
     var v=$("v");v.srcObject=st;v.play();var c=$("c"),x=c.getContext("2d",{willReadFrequently:true});
     var bd=null;try{if(window.BarcodeDetector)bd=new BarcodeDetector({formats:["qr_code"]})}catch(e){bd=null}
@@ -76,7 +87,10 @@ function start(){
 $("pinGo").onclick=function(){K=$("pin").value.trim();
   api("a=s&q=__").then(function(d){if(d.ok){try{sessionStorage.setItem("sk",K)}catch(e){}$("pin").value="";start()}else{$("pinErr").textContent="קוד שגוי";K=""}}).catch(function(){$("pinErr").textContent="שגיאת רשת"})};
 $("codeGo").onclick=function(){checkin($("code").value);$("code").value=""};
-$("undo").onclick=function(){api("a=u&code="+lastCode).then(function(){$("res").style.display="none";counts()})};
+function doUndo(code,n){if(pend[code]&&n<8){setTimeout(function(){doUndo(code,n+1)},1000);return}
+  if(LIST&&LIST[code])LIST[code].t="";if(cntIn!=null&&cntIn>0){cntIn--;paintCnt()}
+  api("a=u&code="+code).then(function(){counts()})}
+$("undo").onclick=function(){$("res").style.display="none";doUndo(lastCode,0)};
 $("qGo").onclick=function(){var q=$("q").value.trim();if(q.length<2)return;
   api("a=s&q="+encodeURIComponent(q)).then(function(d){var L=$("list");L.textContent="";(d.list||[]).forEach(function(p){
     var it=el("div",null,"it"),t=el("div",p.name);t.appendChild(el("small",(p.grade||"")+" · "+(p.school||"")+(p.inTime?" · נכנס "+p.inTime:"")));
