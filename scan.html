@@ -43,26 +43,33 @@ var last="",lastT=0,lastCode="";
 function api(q){return fetch(API+"?k="+encodeURIComponent(K)+"&"+q).then(function(r){return r.json()})}
 function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?80:[120,80,120]);var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=ok?880:220;o.connect(a.destination);o.start();setTimeout(function(){o.stop()},ok?120:350)}catch(e){}}
-function counts(){fetch(API).then(function(r){return r.json()}).then(function(s){$("cnt").textContent="נכנסו "+s.inside+" מתוך "+s.total+" רשומים"}).catch(function(){})}
+function counts(){fetch(API).then(function(r){return r.json()}).then(function(s){cntIn=s.inside;cntTot=s.total;paintCnt()}).catch(function(){})}
 function show(d,code){
   var r=$("res");r.style.display="block";r.className=d.status;lastCode=code;
   var who=d.name?d.name+(d.grade?" · "+d.grade:"")+(d.school?" · "+d.school:""):"";
   if(d.status==="in"){$("rb").textContent="✅ נכנס";$("rs").textContent=who;beep(true);$("undo").className=""}
   else if(d.status==="dup"){$("rb").textContent="⚠️ כבר נכנס ב־"+d.time;$("rs").textContent=who;beep(false);$("undo").className="hid"}
   else{$("rb").textContent="❌ כרטיס לא נמצא";$("rs").textContent="";beep(false);$("undo").className="hid"}
-  counts();
+  if(d.status==="in"&&cntIn!=null){cntIn++;paintCnt()}
 }
-function checkin(code){code=String(code||"").toUpperCase().trim();if(!/^[A-HJKMNP-Z2-9]{6}$/.test(code)){return}
-  api("a=c&code="+code).then(function(d){if(d.err==="key"){login();return}show(d,code)}).catch(function(){$("rb").textContent="שגיאת רשת"})}
+var cntIn=null,cntTot=null,busy={};
+function paintCnt(){$("cnt").textContent="נכנסו "+cntIn+" מתוך "+cntTot+" רשומים"}
+function checkin(code){code=String(code||"").toUpperCase().trim();if(!/^[A-HJKMNP-Z2-9]{6}$/.test(code)||busy[code]){return}
+  busy[code]=1;var r=$("res");r.style.display="block";r.className="";$("rb").textContent="⏳ בודק…";$("rs").textContent="";$("undo").className="hid";
+  api("a=c&code="+code).then(function(d){delete busy[code];if(d.err==="key"){login();return}show(d,code)}).catch(function(){delete busy[code];$("rb").textContent="שגיאת רשת – סרוק שוב"})}
 function login(){$("app").className="hid";$("pinBox").className="";try{sessionStorage.removeItem("sk")}catch(e){}}
 function start(){
   $("pinBox").className="hid";$("app").className="";counts();
-  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}}).then(function(st){
     var v=$("v");v.srcObject=st;v.play();var c=$("c"),x=c.getContext("2d",{willReadFrequently:true});
+    var bd=null;try{if(window.BarcodeDetector)bd=new BarcodeDetector({formats:["qr_code"]})}catch(e){bd=null}
+    function got(t){if(t&&(t!==last||Date.now()-lastT>4000)){last=t;lastT=Date.now();checkin(t)}}
+    var W=640,n=0;
     (function tick(){
-      if(v.readyState===v.HAVE_ENOUGH_DATA){c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);
-        var im=x.getImageData(0,0,c.width,c.height),q=jsQR(im.data,im.width,im.height);
-        if(q&&q.data&&(q.data!==last||Date.now()-lastT>4000)){last=q.data;lastT=Date.now();checkin(q.data)}}
+      if(v.readyState===v.HAVE_ENOUGH_DATA&&(++n%2===0)){
+        if(bd){bd.detect(v).then(function(r){if(r&&r.length)got(r[0].rawValue)}).catch(function(){bd=null})}
+        else{var sc=Math.min(1,W/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);x.drawImage(v,0,0,c.width,c.height);
+          var im=x.getImageData(0,0,c.width,c.height),q=jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"});got(q&&q.data)}}
       requestAnimationFrame(tick)})();
   }).catch(function(){$("v").className="hid"});
 }
