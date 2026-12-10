@@ -402,10 +402,22 @@ fetch(EV.sheetUrl).then(r => r.json()).then(s => {
   if (s.last24 >= 3) $("hot").innerHTML = `🔥 <b>${Number(s.last24)}</b> נערים נרשמו ב־24 השעות האחרונות`; else $("hot").hidden = true;
   const left = Math.max(0, GOAL - Number(s.total));
   $("barTxt").textContent = left === 0 ? "כל המקומות נתפסו!" : left === 1 ? "נשאר מקום אחרון!" : left <= 15 ? `מקומות אחרונים – נשארו עוד ${left} מקומות!` : `נשארו עוד ${left} מקומות`;
+  if (left === 0) setWait();
   $("bar").setAttribute("aria-valuenow", pct);
   $("live").hidden = false;
   setTimeout(() => { $("barFill").style.width = pct + "%"; }, 80);
 }).catch(() => {});
+
+// ===== waitlist mode (when all places are taken) =====
+let WAIT = false;
+function setWait() {
+  WAIT = true;
+  $("barTxt").textContent = "כל המקומות נתפסו! אפשר להירשם לרשימת המתנה – נעדכן עד השעה 17:00";
+  $("regT").textContent = "רשימת המתנה";
+  document.querySelector("#form > p").textContent = "כל המקומות נתפסו. משאירים פרטים, ואם יתפנה מקום נעדכן אתכם עד השעה 17:00.";
+  document.querySelector(".go").textContent = "רושמים אותי לרשימת המתנה";
+  document.querySelector(".btn").textContent = "להרשמה לרשימת המתנה";
+}
 
 // ===== form =====
 const okPhone = v => /^0?5\d{8}$/.test(v.replace(/[\s-]/g, ""));
@@ -420,16 +432,18 @@ $("form").addEventListener("submit", e => {
   if (!ok) { document.querySelector(".f.bad input, .f.bad select")?.focus(); return; }
   try { localStorage.setItem("teenreg", JSON.stringify({name: v("name"), last: v("last"), school: schoolVal(), phone: v("phone"), age: v("age"), parent: v("parent")})); } catch (e) {}
   const btn = document.querySelector(".go"); btn.disabled = true; btn.textContent = "שולח…";
-  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: schoolVal(), note: "", consent: $("consent").checked, website: $("website").value};
+  const data = {name: v("name"), last: v("last"), phone: v("phone"), age: v("age"), parent: v("parent"), school: schoolVal(), note: "", consent: $("consent").checked, website: $("website").value, waitlist: WAIT};
   fetch(EV.sheetUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(data)})
     .then(r => r.json()).then(r => { if (!r.ok) throw 0;
       $("sum").textContent = [`שם: ${data.name} ${data.last}`, `טלפון: ${data.phone}`, `שכבה: ${data.age}`, data.school ? `בית ספר: ${data.school}` : ""].filter(Boolean).join("\n");
-      if (r.code) { $("tkLink").href = "ticket?id=" + r.code; $("tkLink").style.display = ""; }
+      if (r.waitlist) WAIT = true;
+      if (WAIT) { document.querySelector("#done h2").textContent = "נרשמת לרשימת המתנה ✦"; document.querySelector("#done > p").textContent = "אם יתפנה מקום נעדכן אותך עד השעה 17:00."; $("share2").style.display = "none"; $("edit").textContent = "רישום של מישהו נוסף"; }
+      else if (r.code) { $("tkLink").href = "ticket?id=" + r.code; $("tkLink").style.display = ""; }
       $("form").style.display = "none"; $("done").classList.add("show"); $("reg").scrollIntoView({block: "start"});
       P.forEach(s => s.v *= 3); setTimeout(() => P.forEach(s => s.v /= 3), 2500);
       try { localStorage.removeItem("teenreg"); } catch (e) {}
     }).catch(() => { $("err").textContent = `משהו השתבש בשליחה. נסו שוב, או כתבו ל${EV.contactName} ${EV.contactPhone}`; })
-    .finally(() => { btn.disabled = false; btn.textContent = "אני בפנים!"; });
+    .finally(() => { btn.disabled = false; btn.textContent = WAIT ? "רושמים אותי לרשימת המתנה" : "אני בפנים!"; });
 });
 $("edit").onclick = () => { $("form").reset(); $("f-schoolOther").hidden = true; $("err").textContent = ""; $("done").classList.remove("show"); $("form").style.display = ""; };
 }
