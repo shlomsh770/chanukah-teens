@@ -7,7 +7,7 @@
 <title>סקר הורים – חב״ד לנוער</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--cyan:#3ff3ff;--mag:#ff3fd8;--bg:#04083a}
 *{box-sizing:border-box}
@@ -47,7 +47,8 @@ textarea{min-height:84px;resize:vertical}
   <div class="q" data-k="join" data-kind="ch"><span class="t">🤝 האם תרצו לקחת חלק?</span><div class="ch"><button type="button">התנדבות</button><button type="button">תמיכה בפעילות</button><button type="button">הצעת הרצאה או אירוח</button><button type="button">לא כרגע</button></div></div>
   <div class="q" data-k="upd" data-kind="ch"><span class="t">📩 האם לעדכן אתכם על אירועים הבאים?</span><div class="ch"><button type="button">כן, לעדכן</button><button type="button">לא, תודה</button></div></div>
   <div class="q"><label for="comment">✍️ מה היינו יכולים לשפר, ומה תרצו שנוסיף? (אפשר לכתוב: אין)</label><textarea id="comment" maxlength="500"></textarea></div>
-  <div class="q"><label for="name">שם (לא חובה)</label><input type="text" id="name" maxlength="60" autocomplete="off"></div>
+  <div class="q"><label for="name">שם מלא (חובה)</label><input type="text" id="name" maxlength="60" autocomplete="name"></div>
+  <div class="q"><label for="phone">טלפון (חובה)</label><input type="tel" id="phone" maxlength="15" inputmode="tel" autocomplete="tel" dir="ltr"></div>
   <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="go" id="go" type="submit">שליחה</button>
   <p class="err" id="err" role="alert"></p>
@@ -73,8 +74,11 @@ f.addEventListener("submit",function(e){
   var miss=false,comment=document.getElementById("comment").value.trim();
   document.querySelectorAll(".q[data-k]").forEach(function(q){if(!ans[q.dataset.k]){miss=true;q.style.borderColor="#ff3fd8"}});
   if(miss||!comment){err.textContent=miss?"\u05e0\u05d0 \u05dc\u05d1\u05d7\u05d5\u05e8 \u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05db\u05dc \u05d4\u05e1\u05e2\u05d9\u05e4\u05d9\u05dd":"\u05e0\u05d0 \u05dc\u05db\u05ea\u05d5\u05d1 \u05d4\u05e6\u05e2\u05d4 (\u05d0\u05e4\u05e9\u05e8: \u05d0\u05d9\u05df)";return}
+  var nm=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.replace(/\D/g,"");
+  if(!nm){err.textContent="נא למלא שם";return}
+  if(!/^(0|972)?5\d{8}$/.test(ph)){err.textContent="נא למלא מספר טלפון תקין";return}
   go.disabled=true;go.textContent="\u05e9\u05d5\u05dc\u05d7\u2026";
-  var data={kind:"survey_parents",rate:ans.rate,heard:ans.heard,events:ans.events,when:ans.when,pay:ans.pay,imp:ans.imp,join:ans.join,upd:ans.upd,comment:comment,name:document.getElementById("name").value.trim(),website:document.getElementById("website").value};
+  var data={kind:"survey_parents",rate:ans.rate,heard:ans.heard,events:ans.events,when:ans.when,pay:ans.pay,imp:ans.imp,join:ans.join,upd:ans.upd,comment:comment,name:nm,phone:ph,website:document.getElementById("website").value};
   fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})
     .then(function(r){return r.json()}).then(function(r){if(!r.ok)throw 0;try{localStorage.setItem("survey_parents_done","1")}catch(e){}
       f.hidden=true;document.querySelector(".sub").hidden=true;document.getElementById("done").hidden=false;window.scrollTo(0,0)})

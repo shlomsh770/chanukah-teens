@@ -7,7 +7,7 @@
 <title>סקר – חנוכה עם חב״ד לנוער</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--cyan:#3ff3ff;--mag:#ff3fd8;--bg:#04083a}
 *{box-sizing:border-box}
@@ -44,7 +44,8 @@ textarea{min-height:84px;resize:vertical}
   <div class="q" data-k="lecture"><span class="t">🎤 איך הייתה ההרצאה של שגב כלפון?</span><div class="st"></div><div class="lbls"><span>לא טוב</span><span>מעולה</span></div></div>
   <div class="q"><label for="hood">🏠 באיזו שכונה בחיפה גרים?</label><input type="text" id="hood" maxlength="60" autocomplete="off"></div>
   <div class="q"><label for="comment">✍️ מה היינו יכולים לשפר בפעם הבאה? (אפשר לכתוב: אין)</label><textarea id="comment" maxlength="500"></textarea></div>
-  <div class="q"><label for="name">שם (לא חובה)</label><input type="text" id="name" maxlength="60" autocomplete="off"></div>
+  <div class="q"><label for="name">שם מלא (חובה)</label><input type="text" id="name" maxlength="60" autocomplete="name"></div>
+  <div class="q"><label for="phone">טלפון (חובה)</label><input type="tel" id="phone" maxlength="15" inputmode="tel" autocomplete="tel" dir="ltr"></div>
   <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="go" id="go" type="submit">שליחה</button>
   <p class="err" id="err" role="alert"></p>
@@ -73,8 +74,11 @@ f.addEventListener("submit",function(e){
   keys.forEach(function(k){var q=document.querySelector('.q[data-k="'+k+'"]');if(!ans[k]){miss=true;q.style.borderColor="#ff3fd8"}});
   var hood=document.getElementById("hood").value.trim(),comment=document.getElementById("comment").value.trim();
   if(miss||!hood||!comment){err.textContent=miss?"נא לדרג את כל הסעיפים (כוכבים)":"נא למלא שכונה והצעה לשיפור (אפשר לכתוב: אין)";return}
+  var nm=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.replace(/\D/g,"");
+  if(!nm){err.textContent="נא למלא שם";return}
+  if(!/^(0|972)?5\d{8}$/.test(ph)){err.textContent="נא למלא מספר טלפון תקין";return}
   go.disabled=true;go.textContent="שולח…";
-  var data={kind:"survey",food1:ans.food1,food2:ans.food2,food3:ans.food3,game:ans.game,lecture:ans.lecture,hood:hood,comment:comment,name:document.getElementById("name").value.trim(),website:document.getElementById("website").value};
+  var data={kind:"survey",food1:ans.food1,food2:ans.food2,food3:ans.food3,game:ans.game,lecture:ans.lecture,hood:hood,comment:comment,name:nm,phone:ph,website:document.getElementById("website").value};
   fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})
     .then(function(r){return r.json()}).then(function(r){
       if(!r.ok)throw 0;
