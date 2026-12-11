@@ -43,7 +43,7 @@ textarea{min-height:84px;resize:vertical}
   <div class="q" data-k="events" data-kind="ch" data-multi="1"><span class="t">🎯 איזה סוג אירוע הייתם רוצים לילדים בפעם הבאה? <small>(אפשר לבחור כמה)</small></span><div class="ch"><button type="button">מסיבה</button><button type="button">הרצאה מעוררת השראה</button><button type="button">טיול</button><button type="button">התנדבות</button><button type="button">חוג או שיעור</button><button type="button">אחר</button></div></div>
   <div class="q" data-k="when" data-kind="ch"><span class="t">🕗 מתי הכי מתאים שיתקיים אירוע?</span><div class="ch"><button type="button">חמישי בערב</button><button type="button">מוצאי שבת</button><button type="button">שישי</button><button type="button">חופשות</button><button type="button">אחר</button></div></div>
   <div class="q" data-k="pay" data-kind="ch"><span class="t">💰 כמה הייתם מוכנים לשלם על אירוע כזה?</span><div class="ch"><button type="button">רק חינם</button><button type="button">עד 10 ₪</button><button type="button">עד 30 ₪</button><button type="button">עד 50 ₪</button></div></div>
-  <div class="q" data-k="imp" data-kind="ch"><span class="t">✅ מה הכי חשוב לכם באירוע לנוער?</span><div class="ch"><button type="button">בטיחות ופיקוח</button><button type="button">כשרות</button><button type="button">שעת סיום</button><button type="button">הסעות</button><button type="button">מחיר</button><button type="button">תוכן</button></div></div>
+  <div class="q" data-k="imp" data-kind="ch" data-multi="1"><span class="t">✅ מה הכי חשוב לכם באירוע לנוער? <small>(אפשר לבחור כמה)</small></span><div class="ch"><button type="button">בטיחות ופיקוח</button><button type="button">שעת סיום</button><button type="button">הסעות</button><button type="button">מחיר</button><button type="button">תוכן</button><button type="button">ערכים</button><button type="button">חברה</button><button type="button" id="impOtherBtn">אחר</button></div><input type="text" id="impOther" maxlength="80" placeholder="אפשר לכתוב כאן…" style="display:none;margin-top:10px"></div>
   <div class="q" data-k="join" data-kind="ch"><span class="t">🤝 האם תרצו לקחת חלק?</span><div class="ch"><button type="button">התנדבות</button><button type="button">תמיכה בפעילות</button><button type="button">הצעת הרצאה או אירוח</button><button type="button">לא כרגע</button></div></div>
   <div class="q" data-k="upd" data-kind="ch"><span class="t">📩 האם לעדכן אתכם על אירועים הבאים?</span><div class="ch"><button type="button">כן, לעדכן</button><button type="button">לא, תודה</button></div></div>
   <div class="q"><label for="comment">✍️ מה היינו יכולים לשפר, ומה תרצו שנוסיף? (אפשר לכתוב: אין)</label><textarea id="comment" maxlength="500"></textarea></div>
@@ -68,6 +68,7 @@ document.querySelectorAll(".q[data-k]").forEach(function(q){
       b.onclick=function(){ans[k]=n;q.style.borderColor="";[].forEach.call(box.children,function(c,j){c.classList.toggle("on",j<n)})};box.appendChild(b)})(i)}
   }else{[].forEach.call(q.querySelectorAll(".ch button"),function(b){b.onclick=function(){q.style.borderColor="";if(q.dataset.multi){b.classList.toggle("on");ans[k]=[].filter.call(q.querySelectorAll(".ch button"),function(c){return c.classList.contains("on")}).map(function(c){return c.textContent}).join(", ")}else{ans[k]=b.textContent;[].forEach.call(q.querySelectorAll(".ch button"),function(c){c.classList.toggle("on",c===b)})}}})}
 });
+var ob=document.getElementById("impOtherBtn"),oi=document.getElementById("impOther");ob.addEventListener("click",function(){oi.style.display=ob.classList.contains("on")?"block":"none"});
 try{if(localStorage.getItem("survey_parents_done")){f.hidden=true;document.querySelector(".sub").hidden=true;document.getElementById("done").hidden=false}}catch(e){}
 f.addEventListener("submit",function(e){
   e.preventDefault();err.textContent="";
@@ -78,7 +79,8 @@ f.addEventListener("submit",function(e){
   if(!nm){err.textContent="נא למלא שם";return}
   if(!/^(0|972)?5\d{8}$/.test(ph)){err.textContent="נא למלא מספר טלפון תקין";return}
   go.disabled=true;go.textContent="\u05e9\u05d5\u05dc\u05d7\u2026";
-  var data={kind:"survey_parents",rate:ans.rate,heard:ans.heard,events:ans.events,when:ans.when,pay:ans.pay,imp:ans.imp,join:ans.join,upd:ans.upd,comment:comment,name:nm,phone:ph,website:document.getElementById("website").value};
+  var imp=ans.imp;if(ob.classList.contains("on")&&oi.value.trim()){imp=imp.replace(/(^|, )אחר$/,"$1אחר: "+oi.value.trim().replace(/[<>$]/g,""))}
+  var data={kind:"survey_parents",rate:ans.rate,heard:ans.heard,events:ans.events,when:ans.when,pay:ans.pay,imp:imp,join:ans.join,upd:ans.upd,comment:comment,name:nm,phone:ph,website:document.getElementById("website").value};
   fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})
     .then(function(r){return r.json()}).then(function(r){if(!r.ok)throw 0;try{localStorage.setItem("survey_parents_done","1")}catch(e){}
       f.hidden=true;document.querySelector(".sub").hidden=true;document.getElementById("done").hidden=false;window.scrollTo(0,0)})
