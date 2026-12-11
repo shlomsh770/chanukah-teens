@@ -43,7 +43,7 @@ textarea{min-height:84px;resize:vertical}
 </head>
 <body>
 <h1>איך היה? 🕎</h1>
-<p class="sub">תודה שהשתתפת במסיבת החנוכה של חב״ד לנוער. דקה אחת, וזה עוזר לנו להשתפר.</p>
+<p class="sub">תודה שהשתתפת במסיבת החנוכה של חב״ד לנוער. דקה אחת, וזה עוזר לנו להשתפר. אפשר לדלג על כל שאלה (חוץ משם וטלפון).</p>
 <form id="f" novalidate>
   <div class="q" data-k="food1"><span class="t">🥔 איך היה דוכן חלת השניצל?</span><div class="st"></div><div class="lbls"><span>לא טוב</span><span>מעולה</span></div></div>
   <div class="q" data-k="food2"><span class="t">🧇 איך היה הוופל הבלגי?</span><div class="st"></div><div class="lbls"><span>לא טוב</span><span>מעולה</span></div></div>
@@ -81,7 +81,7 @@ f.addEventListener("submit",function(e){
   var keys=["food1","food2","food3","game","lecture"],miss=false;
   keys.forEach(function(k){var q=document.querySelector('.q[data-k="'+k+'"]');if(!ans[k]){miss=true;q.style.borderColor="#ff3fd8"}});
   var hood=document.getElementById("hood").value.trim(),comment=document.getElementById("comment").value.trim();
-  if(miss||!hood||!comment){err.textContent=miss?"נא לדרג את כל הסעיפים (כוכבים)":"נא למלא שכונה והצעה לשיפור (אפשר לכתוב: אין)";return}
+  if(false){err.textContent=miss?"נא לדרג את כל הסעיפים (כוכבים)":"נא למלא שכונה והצעה לשיפור (אפשר לכתוב: אין)";return}
   var nm=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.replace(/\D/g,"");
   if(!nm){err.textContent="נא למלא שם";return}
   if(!/^(0|972)?5\d{8}$/.test(ph)){err.textContent="נא למלא מספר טלפון תקין";return}

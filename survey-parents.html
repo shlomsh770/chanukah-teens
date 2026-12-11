@@ -44,7 +44,7 @@ textarea{min-height:84px;resize:vertical}
 </head>
 <body>
 <h1>סקר הורים 🕎</h1>
-<p class="sub">תודה שהקדשתם זמן. דקה אחת, וזה עוזר לנו לבנות אירועים טובים יותר לנוער.</p>
+<p class="sub">תודה שהקדשתם זמן. דקה אחת, וזה עוזר לנו לבנות אירועים טובים יותר לנוער. אפשר לדלג על כל שאלה (חוץ משם וטלפון).</p>
 <form id="f" novalidate>
   <div class="q" data-k="rate" data-kind="stars"><span class="t">⭐ כמה ילדכם נהנה מהאירוע, לפי מה שסיפר?</span><div class="st"></div><div class="lbls"><span>לא נהנה</span><span>מעולה</span></div></div>
   <div class="q" data-k="heard" data-kind="ch"><span class="t">📣 איך הילד שמע על האירוע?</span><div class="ch"><button type="button">חברים</button><button type="button">קבוצת הוואטסאפ של היציע</button><button type="button">הודעה מחב״ד</button><button type="button">רשתות חברתיות</button><button type="button">אחר</button></div></div>
@@ -82,7 +82,7 @@ f.addEventListener("submit",function(e){
   e.preventDefault();err.textContent="";
   var miss=false,comment=document.getElementById("comment").value.trim();
   document.querySelectorAll(".q[data-k]").forEach(function(q){if(!ans[q.dataset.k]){miss=true;q.style.borderColor="#ff3fd8"}});
-  if(miss||!comment){err.textContent=miss?"\u05e0\u05d0 \u05dc\u05d1\u05d7\u05d5\u05e8 \u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05db\u05dc \u05d4\u05e1\u05e2\u05d9\u05e4\u05d9\u05dd":"\u05e0\u05d0 \u05dc\u05db\u05ea\u05d5\u05d1 \u05d4\u05e6\u05e2\u05d4 (\u05d0\u05e4\u05e9\u05e8: \u05d0\u05d9\u05df)";return}
+  if(false){err.textContent=miss?"\u05e0\u05d0 \u05dc\u05d1\u05d7\u05d5\u05e8 \u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05db\u05dc \u05d4\u05e1\u05e2\u05d9\u05e4\u05d9\u05dd":"\u05e0\u05d0 \u05dc\u05db\u05ea\u05d5\u05d1 \u05d4\u05e6\u05e2\u05d4 (\u05d0\u05e4\u05e9\u05e8: \u05d0\u05d9\u05df)";return}
   var nm=document.getElementById("name").value.trim(),ph=document.getElementById("phone").value.replace(/\D/g,"");
   if(!nm){err.textContent="נא למלא שם";return}
   if(!/^(0|972)?5\d{8}$/.test(ph)){err.textContent="נא למלא מספר טלפון תקין";return}
